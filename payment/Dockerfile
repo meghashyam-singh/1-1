@@ -1,0 +1,30 @@
+FROM python:3.11-alpine3.22 AS builder
+RUN apk update
+RUN apk add --no-cache musl-dev
+RUN apk add --no-cache libffi-dev
+RUN apk add --no-cache openssl-dev
+RUN apk add --no-cache gcc
+RUN apk add --no-cache python3-dev
+RUN apk add --no-cache uwsgi uwsgi-python3
+WORKDIR /app
+COPY requirements.txt ./
+RUN pip3 --prefix=/install install -r requirements.txt
+COPY . .
+
+FROM python:3.11-alpine3.22
+WORKDIR /app
+COPY --from=builder /install /usr/local
+COPY --from=builder /app /app
+RUN addgroup -S roboshop && \
+    adduser -S roboshop -G roboshop && \
+    chown -R roboshop:roboshop /app
+ENV CART_HOST="cart-cont" \
+    CART_PORT="8080" \
+    USER_HOST="user-cont" \
+    USER_PORT="8080" \
+    AMQP_HOST="rabbitmq-cont" \
+    AMQP_USER="roboshop" \
+    AMQP_PASS="roboshop123"
+USER roboshop
+ENTRYPOINT ["uwsgi", "--ini"]
+CMD ["payment.ini"]
