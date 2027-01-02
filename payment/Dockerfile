@@ -8,7 +8,7 @@ RUN apk add --no-cache python3-dev
 RUN apk add --no-cache uwsgi uwsgi-python3
 WORKDIR /app
 COPY requirements.txt ./
-RUN pip3 --prefix=/install install -r requirements.txt
+RUN pip3 install --prefix=/install -r requirements.txt
 COPY . .
 
 FROM python:3.11-alpine3.22
