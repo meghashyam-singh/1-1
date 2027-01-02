@@ -1,10 +1,10 @@
-FROM nodejs:20-alpine3.22 AS builder
+FROM node:20-alpine3.22 AS builder
 WORKDIR /app
 COPY package*.json ./
 RUN npm install --only=production
 COPY . .
 
-FROM nodejs:20-alpine3.22
+FROM node:20-alpine3.22
 WORKDIR /app
 COPY --from=builder /app /app
 RUN addgroup -S roboshop && \
